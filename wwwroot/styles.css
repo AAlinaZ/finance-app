@@ -1,0 +1,218 @@
+:root {
+    --noble-black: #1b2125;
+    --far-away-grey: #2b3a3c;
+    --still-water: #4a5e61;
+    --leisure-time: #778b8f;
+    --rocky-road: #67473a;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--noble-black);
+    color: var(--leisure-time);
+    line-height: 1.45;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 18px 50px;
+}
+
+header {
+    margin-bottom: 26px;
+}
+
+h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #e8ecee;
+    letter-spacing: -0.02em;
+}
+
+h2 {
+    font-size: 1.05rem;
+    margin-bottom: 16px;
+    color: #d0d6d8;
+    font-weight: 500;
+}
+
+.card {
+    background: var(--far-away-grey);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(119, 139, 143, 0.13);
+}
+
+/* ===== Формы ===== */
+.form-grid {
+    display: grid;
+    grid-template-columns: 110px 140px 130px 180px 1fr auto;
+    gap: 14px 12px;
+    align-items: end;
+}
+
+.filters-grid {
+    grid-template-columns: 130px 130px 140px 160px auto;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.field-wide {
+    grid-column: span 1;
+}
+
+.field label {
+    font-size: 0.8rem;
+    color: var(--still-water);
+}
+
+input, select, button {
+    font: inherit;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--still-water);
+    background: var(--noble-black);
+    color: var(--leisure-time);
+    width: 100%;
+}
+
+    input:focus, select:focus {
+        outline: none;
+        border-color: var(--rocky-road);
+    }
+
+button {
+    background: var(--rocky-road);
+    border: none;
+    color: #f0e6d8;
+    cursor: pointer;
+    font-weight: 500;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+}
+
+    button:hover {
+        opacity: 0.9;
+    }
+
+    button.secondary {
+        background: transparent;
+        border: 1px solid var(--still-water);
+        color: var(--leisure-time);
+    }
+
+.btn-group {
+    display: flex;
+    gap: 8px;
+}
+
+    .btn-group button {
+        flex: 1;
+    }
+
+/* ===== Итоги ===== */
+.summary {
+    display: flex;
+    gap: 28px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(119, 139, 143, 0.15);
+    flex-wrap: wrap;
+}
+
+.summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+    .summary-item span {
+        font-size: 0.82rem;
+        color: var(--still-water);
+    }
+
+    .summary-item strong {
+        font-size: 1.35rem;
+        color: #e8ecee;
+        font-weight: 600;
+    }
+
+/* ===== Диаграмма ===== */
+.chart-wrapper {
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+/* таблица */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+}
+
+th, td {
+    padding: 11px 10px;
+    text-align: left;
+    border-bottom: 1px solid rgba(119, 139, 143, 0.12);
+}
+
+th {
+    color: var(--still-water);
+    font-weight: 500;
+    font-size: 0.82rem;
+}
+
+td.amount-income {
+    color: #8fbc8f;
+    font-weight: 500;
+}
+
+td.amount-expense {
+    color: #d4a574;
+    font-weight: 500;
+}
+
+.actions button {
+    padding: 6px 11px;
+    font-size: 0.82rem;
+    width: auto;
+}
+
+.actions .delete {
+    background: transparent;
+    border: 1px solid #8b5a4a;
+    color: #c9a08a;
+}
+
+/* ===== Мобильная версия ===== */
+@media (max-width: 640px) {
+    .form-grid,
+    .filters-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .field-wide {
+        grid-column: span 2;
+    }
+
+    .field-btn {
+        grid-column: span 2;
+    }
+}

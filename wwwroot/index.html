@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учёт личных финансов</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Учёт личных финансов</h1>
+        </header>
+
+        <!-- форма добавления и редактирования -->
+        <section class="card">
+            <h2>Добавить операцию</h2>
+            <form id="transactionForm">
+                <input type="hidden" id="editId">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Сумма</label>
+                        <input type="number" id="amount" step="0.01" min="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="field">
+                        <label>Дата</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="field">
+                        <label>Тип</label>
+                        <select id="type" required>
+                            <option value="Expense">Расход</option>
+                            <option value="Income">Доход</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Категория</label>
+                        <select id="category" required>
+                            <option value="">Выберите категорию</option>
+                            <option value="Еда">Еда</option>
+                            <option value="Транспорт">Транспорт</option>
+                            <option value="Жильё">Жильё</option>
+                            <option value="Развлечения">Развлечения</option>
+                            <option value="Здоровье">Здоровье</option>
+                            <option value="Одежда">Одежда</option>
+                            <option value="Зарплата">Зарплата</option>
+                            <option value="Подарки">Подарки</option>
+                            <option value="Другое">Другое</option>
+                        </select>
+                    </div>
+                    <div class="field field-wide">
+                        <label>Комментарий</label>
+                        <input type="text" id="comment" placeholder="Необязательно" maxlength="200">
+                    </div>
+                    <div class="field field-btn">
+                        <label>&nbsp;</label>
+                        <div class="btn-group">
+                            <button type="submit" id="submitBtn">Добавить</button>
+                            <button type="button" id="cancelEditBtn" class="secondary" style="display: none;">Отмена</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- диаграмма -->
+        <section class="card">
+            <h2>Расходы по категориям</h2>
+            <div class="chart-wrapper">
+                <canvas id="chart"></canvas>
+            </div>
+        </section>
+
+        <!-- фильтры и итоги -->
+        <section class="card">
+            <h2>Фильтры и итоги</h2>
+            <div class="form-grid filters-grid">
+                <div class="field">
+                    <label>С даты</label>
+                    <input type="date" id="filterFrom">
+                </div>
+                <div class="field">
+                    <label>По дату</label>
+                    <input type="date" id="filterTo">
+                </div>
+                <div class="field">
+                    <label>Тип</label>
+                    <select id="filterType">
+                        <option value="">Все типы</option>
+                        <option value="Income">Только доходы</option>
+                        <option value="Expense">Только расходы</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Категория</label>
+                    <select id="filterCategory">
+                        <option value="">Все категории</option>
+                        <option value="Еда">Еда</option>
+                        <option value="Транспорт">Транспорт</option>
+                        <option value="Жильё">Жильё</option>
+                        <option value="Развлечения">Развлечения</option>
+                        <option value="Здоровье">Здоровье</option>
+                        <option value="Одежда">Одежда</option>
+                        <option value="Зарплата">Зарплата</option>
+                        <option value="Подарки">Подарки</option>
+                        <option value="Другое">Другое</option>
+                    </select>
+                </div>
+                <div class="field field-btn">
+                    <label>&nbsp;</label>
+                    <div class="btn-group">
+                        <button id="applyFilters">Применить</button>
+                        <button id="resetFilters" class="secondary">Сбросить</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary">
+                <div class="summary-item">
+                    <span>Доходы</span>
+                    <strong id="totalIncome">0.00</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Расходы</span>
+                    <strong id="totalExpense">0.00</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Баланс</span>
+                    <strong id="balance">0.00</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- история операций -->
+        <section class="card">
+            <h2>История операций</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Тип</th>
+                            <th>Категория</th>
+                            <th>Сумма</th>
+                            <th>Комментарий</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
