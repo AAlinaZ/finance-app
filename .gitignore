@@ -1,0 +1,18 @@
+# Папки сборки
+bin/
+obj/
+
+# База данных
+*.db
+*.db-shm
+*.db-wal
+
+# Секреты
+.env
+appsettings.Development.json
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
