@@ -13,7 +13,6 @@ public class TransactionsController : ControllerBase
 
     public TransactionsController(AppDbContext db) => _db = db;
 
-    // GET /api/transactions?from=2025-01-01&to=2025-12-31&type=Expense&category=Еда
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Transaction>>> GetAll(
         [FromQuery] DateTime? from,
@@ -44,13 +43,25 @@ public class TransactionsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<Transaction>> Create(Transaction transaction)
+    public async Task<ActionResult<Transaction>> Create(TransactionDto dto)
     {
-        if (!ModelState.IsValid)
-            return BadRequest(ModelState);
+        if (dto.Amount <= 0)
+            return BadRequest("Сумма должна быть больше нуля");
 
-        if (transaction.Type is not ("Income" or "Expense"))
+        if (dto.Type is not ("Income" or "Expense"))
             return BadRequest("Тип должен быть Income или Expense");
+
+        if (string.IsNullOrWhiteSpace(dto.Category))
+            return BadRequest("Категория обязательна");
+
+        var transaction = new Transaction
+        {
+            Amount = dto.Amount,
+            Date = dto.Date,
+            Type = dto.Type,
+            Category = dto.Category,
+            Comment = dto.Comment
+        };
 
         _db.Transactions.Add(transaction);
         await _db.SaveChangesAsync();
@@ -59,23 +70,26 @@ public class TransactionsController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, Transaction transaction)
+    public async Task<IActionResult> Update(int id, TransactionDto dto)
     {
-        if (id != transaction.Id)
-            return BadRequest();
+        if (dto.Amount <= 0)
+            return BadRequest("Сумма должна быть больше нуля");
 
-        if (!ModelState.IsValid)
-            return BadRequest(ModelState);
+        if (dto.Type is not ("Income" or "Expense"))
+            return BadRequest("Тип должен быть Income или Expense");
+
+        if (string.IsNullOrWhiteSpace(dto.Category))
+            return BadRequest("Категория обязательна");
 
         var existing = await _db.Transactions.FindAsync(id);
         if (existing is null)
             return NotFound();
 
-        existing.Amount = transaction.Amount;
-        existing.Date = transaction.Date;
-        existing.Type = transaction.Type;
-        existing.Category = transaction.Category;
-        existing.Comment = transaction.Comment;
+        existing.Amount = dto.Amount;
+        existing.Date = dto.Date;
+        existing.Type = dto.Type;
+        existing.Category = dto.Category;
+        existing.Comment = dto.Comment;
 
         await _db.SaveChangesAsync();
         return NoContent();

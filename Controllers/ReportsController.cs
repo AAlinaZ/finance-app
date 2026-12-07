@@ -12,16 +12,23 @@ public class ReportsController : ControllerBase
 
     public ReportsController(AppDbContext db) => _db = db;
 
-    // GET /api/reports/summary?from=...&to=...
     [HttpGet("summary")]
     public async Task<ActionResult<object>> GetSummary(
         [FromQuery] DateTime? from,
-        [FromQuery] DateTime? to)
+        [FromQuery] DateTime? to,
+        [FromQuery] string? type,
+        [FromQuery] string? category)
     {
         var query = _db.Transactions.AsQueryable();
 
-        if (from.HasValue) query = query.Where(t => t.Date >= from.Value.Date);
-        if (to.HasValue) query = query.Where(t => t.Date <= to.Value.Date);
+        if (from.HasValue)
+            query = query.Where(t => t.Date >= from.Value.Date);
+        if (to.HasValue)
+            query = query.Where(t => t.Date <= to.Value.Date);
+        if (!string.IsNullOrWhiteSpace(type))
+            query = query.Where(t => t.Type == type);
+        if (!string.IsNullOrWhiteSpace(category))
+            query = query.Where(t => t.Category == category);
 
         var list = await query.ToListAsync();
 

@@ -5,7 +5,7 @@ let editingId = null; // здесь храним id, если редактиру
 
 document.getElementById('date').valueAsDate = new Date();
 
-// отправка формы (и добавление, и сохранение)
+// отправка формы
 document.getElementById('transactionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -20,15 +20,12 @@ document.getElementById('transactionForm').addEventListener('submit', async (e) 
     let res;
 
     if (editingId) {
-        // если редактируем
-        data.id = editingId;
         res = await fetch(`${API}/transactions/${editingId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
         });
     } else {
-        // если добавляем новую
         res = await fetch(`${API}/transactions`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -44,7 +41,7 @@ document.getElementById('transactionForm').addEventListener('submit', async (e) 
     }
 });
 
-// кнопка отмены редактирования
+// кнопка отмены
 document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
 
 function resetForm() {
@@ -67,7 +64,7 @@ document.getElementById('resetFilters').addEventListener('click', () => {
     loadData();
 });
 
-// загрузка списка и итогов
+// загрузка данных
 async function loadData() {
     const from = document.getElementById('filterFrom').value;
     const to = document.getElementById('filterTo').value;
@@ -80,7 +77,6 @@ async function loadData() {
     if (type) params.append('type', type);
     if (category) params.append('category', category);
 
-    // получаем операции
     const listRes = await fetch(`${API}/transactions?${params}`);
     const transactions = await listRes.json();
 
@@ -89,23 +85,41 @@ async function loadData() {
 
     transactions.forEach(t => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `
-      <td>${t.date.slice(0, 10)}</td>
-      <td>${t.type === 'Income' ? 'Доход' : 'Расход'}</td>
-      <td>${t.category}</td>
-      <td class="${t.type === 'Income' ? 'amount-income' : 'amount-expense'}">
-        ${t.type === 'Income' ? '+' : '−'}${Number(t.amount).toFixed(2)}
-      </td>
-      <td>${t.comment || ''}</td>
-      <td class="actions">
-        <button onclick="startEdit(${t.id})" class="secondary">Изменить</button>
-        <button onclick="deleteTransaction(${t.id})" class="delete">Удалить</button>
-      </td>
-    `;
+
+        const tdDate = document.createElement('td');
+        tdDate.textContent = t.date.slice(0, 10);
+
+        const tdType = document.createElement('td');
+        tdType.textContent = t.type === 'Income' ? 'Доход' : 'Расход';
+
+        const tdCategory = document.createElement('td');
+        tdCategory.textContent = t.category;
+
+        const tdAmount = document.createElement('td');
+        tdAmount.textContent = (t.type === 'Income' ? '+' : '−') + Number(t.amount).toFixed(2);
+        tdAmount.className = t.type === 'Income' ? 'amount-income' : 'amount-expense';
+
+        const tdComment = document.createElement('td');
+        tdComment.textContent = t.comment || '';
+
+        const tdActions = document.createElement('td');
+        tdActions.className = 'actions';
+
+        const btnEdit = document.createElement('button');
+        btnEdit.textContent = 'Изменить';
+        btnEdit.className = 'secondary';
+        btnEdit.onclick = () => startEdit(t.id);
+
+        const btnDelete = document.createElement('button');
+        btnDelete.textContent = 'Удалить';
+        btnDelete.className = 'delete';
+        btnDelete.onclick = () => deleteTransaction(t.id);
+
+        tdActions.append(btnEdit, btnDelete);
+        tr.append(tdDate, tdType, tdCategory, tdAmount, tdComment, tdActions);
         tbody.appendChild(tr);
     });
 
-    // получаем итоги
     const summaryRes = await fetch(`${API}/reports/summary?${params}`);
     const summary = await summaryRes.json();
 
@@ -116,7 +130,7 @@ async function loadData() {
     updateChart(summary.byCategory);
 }
 
-// начать редактирование
+// редактирование
 async function startEdit(id) {
     const res = await fetch(`${API}/transactions/${id}`);
     if (!res.ok) return;
@@ -134,7 +148,6 @@ async function startEdit(id) {
     document.getElementById('submitBtn').textContent = 'Сохранить';
     document.getElementById('cancelEditBtn').style.display = 'inline-block';
 
-    // поднимаем страницу к форме
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -199,5 +212,5 @@ function updateChart(data) {
     });
 }
 
-// загружаем данные при открытии страницы
+// загрузка при открытии
 loadData();
